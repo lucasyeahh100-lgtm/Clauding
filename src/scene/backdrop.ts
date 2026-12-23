@@ -1,6 +1,6 @@
 import { Sky, type SkyView } from './aurora';
 import { paint, type Layer } from './landscape';
-import { calm, drawTeam, sprite, TEAM, touch } from './motion';
+import { calm, drawTeam, sprite, touch } from './motion';
 import type { PageId } from '../state/store';
 
 type View = PageId | 'eve';
@@ -61,9 +61,9 @@ export class Backdrop {
     const full = this.view === 'home' || this.view === 'eve', k = still ? 1 : 1 - Math.exp(-dt * 2.6), sc = this.view === 'home' ? Math.min(1, scrollY / H) : 0;
     cam.pan = lerp(cam.pan, this.panOf(this.view), k); cam.drop = lerp(cam.drop, full ? sc * 0.5 : 0.3, k); cam.dim = lerp(cam.dim, full ? sc * 0.75 : 0.8, k); cam.moon = lerp(cam.moon, full ? 1 : 0, k);
     if (!still && !touch) { cam.x = lerp(cam.x, this.ptr.nx, k * 0.8); cam.y = lerp(cam.y, this.ptr.ny, k * 0.8); } else if (!still) cam.x = Math.sin(t * 0.08) * 0.22;
-    const small = W < 700, mv: SkyView = { pan: cam.pan + cam.x * 0.03, aurora: 1, warm: 1 - cam.dim * 0.7, moon: { x: (small ? 0.79 : 0.775) - cam.x * 0.012 - (1 - cam.moon) * 0.5, y: (small ? 0.865 : 0.8) + cam.y * 0.012 + sc * 0.3 + (1 - cam.moon) * 0.35, r: small ? 0.046 : 0.076 } };
+    const small = W < 700, mv: SkyView = { pan: cam.pan + cam.x * 0.03, aurora: 1, warm: 1 - cam.dim * 0.7, moon: { x: (this.view === 'eve' ? (small ? 0.8 : 0.9) : small ? 0.79 : 0.775) - cam.x * 0.012 - (1 - cam.moon) * 0.5, y: (this.view === 'eve' && small ? 0.5 : small ? 0.865 : 0.8) + cam.y * 0.012 + sc * 0.3 + (1 - cam.moon) * 0.35, r: small ? 0.046 : 0.076 } };
     if (still || this.n % 2 === 0 || this.level === 0) this.sky.draw(t, mv);
-    this.layers.forEach(l => { l.canvas.style.transform = `translate3d(${(-(cam.x * 46 + cam.pan * 34) * l.depth).toFixed(2)}px,${(cam.drop * H * (0.45 + l.depth * 0.75) - cam.y * 14 * l.depth).toFixed(2)}px,0)`; }); this.land.style.opacity = String(1 - cam.dim * 0.55);
+    this.layers.forEach(l => { l.canvas.style.transform = `translate3d(${(-(cam.x * 46 + cam.pan * 34) * Math.min(1, W / 2000) * l.depth).toFixed(2)}px,${(cam.drop * H * (0.45 + l.depth * 0.75) - cam.y * 14 * l.depth).toFixed(2)}px,0)`; }); this.land.style.opacity = String(1 - cam.dim * 0.55);
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.clearRect(0, 0, W, H);
     if (!still) { this.meteors(dt); this.puffs(dt); this.sleigh(dt, t, full); this.snow(dt, t); } else { if (full) drawTeam(g, W * (small ? 0.5 : 0.7), H * (small ? 0.54 : 0.3), Math.min(520, W * 0.7), 0.2); this.snow(0, t); }
     if (this.view === 'home' && scrollY > H * 1.2 && still) return;
@@ -79,9 +79,9 @@ export class Backdrop {
   }
   private sleigh(dt: number, t: number, full: boolean) {
     const g = this.g, { W, H } = this, small = W < 700;
-    if (!this.flight) { if (full && scrollY < H * 0.5) { this.nextFlight -= dt; if (this.nextFlight < 0) { this.flight = { t: 0, dur: small ? 11 : 15, y: small ? 0.5 : 0.2 + Math.random() * 0.1, s: small ? W * 0.72 : Math.min(660, W * 0.42) }; this.nextFlight = 9; } } }
+    if (!this.flight) { if (full && scrollY < H * 0.5) { this.nextFlight -= dt; if (this.nextFlight < 0) { this.flight = { t: 0, dur: small ? 11 : 15, y: small ? 0.5 : 0.7 + Math.random() * 0.04, s: small ? W * 0.72 : Math.min(660, W * 0.42) }; this.nextFlight = 9; } } }
     if (this.flight) {
-      const f = this.flight; f.t += dt; const u = f.t / f.dur, X = (v: number) => lerp(-f.s * 0.6, W + f.s * 0.6, v), Y = (v: number) => H * (f.y + 0.1 - Math.sin(v * Math.PI * 0.92) * 0.12) + Math.sin(v * 16) * 5 - scrollY * 0.4, x = X(u), y = Y(u), rot = Math.atan2(Y(u + 0.01) - y, X(u + 0.01) - x);
+      const f = this.flight; f.t += dt; const u = f.t / f.dur, X = (v: number) => lerp(-f.s * 0.6, W + f.s * 0.6, v), Y = (v: number) => H * (small ? f.y + 0.1 - Math.sin(v * Math.PI * 0.92) * 0.12 : f.y - 0.53 * ((q: number) => q * q * (3 - 2 * q))(Math.max(0, Math.min(1, (v - 0.22) / 0.63)))) + Math.sin(v * 16) * 5 - scrollY * 0.4, x = X(u), y = Y(u), rot = Math.atan2(Y(u + 0.01) - y, X(u + 0.01) - x);
       const bx = x - Math.cos(rot) * f.s * 0.45, by = y - Math.sin(rot) * f.s * 0.45 + f.s * 0.03;
       for (let i = 0; i < (this.level > 1 ? 2 : 5); i++) this.sparks.push({ x: bx + Math.random() * f.s * 0.18, y: by + (Math.random() - 0.3) * f.s * 0.05, vx: -20 - Math.random() * 40, vy: 6 + Math.random() * 26, life: 0, max: 1.2 + Math.random() * 2.2, r: 0.8 + Math.random() * 2.4, c: Math.random() < 0.75 ? 0 : 1 });
       drawTeam(g, x, y, f.s, t, 1, rot); if (u > 1) { this.flight = null; this.flightDone?.(); }
@@ -101,7 +101,7 @@ export class Backdrop {
     } g.globalAlpha = 1;
   }
 }
-void TEAM;
+
 let inst: Backdrop | null = null;
 export const backdrop = () => inst;
 export function mountBackdrop(el: HTMLElement) { inst?.destroy(); inst = new Backdrop(el); return inst; }

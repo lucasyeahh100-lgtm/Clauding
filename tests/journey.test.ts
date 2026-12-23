@@ -43,3 +43,13 @@ describe('validation', () => {
   it('validates weather', () => { expect(parseWeather({ current: { temperature_2m: -4, weather_code: 71, wind_speed_10m: 9 } }).tempC).toBe(-4); expect(() => parseWeather({ error: true })).toThrow(); });
   it('sanitises saved preferences', () => { const p = sanitize({ home: 'atlantis', master: 9, doors: [1, 1, 99, 'x'], stamps: ['tokyo', 4], ornaments: [{ x: 5 }], sound: true }); expect(p.home).not.toBe('atlantis'); expect(p.master).toBe(0.7); expect(p.doors).toEqual([1]); expect(p.stamps).toEqual(['tokyo']); expect(p.ornaments).toEqual([]); expect(p.sound).toBe(false); expect(sanitize(null).doors).toEqual([]); });
 });
+
+describe('card links', async () => {
+  const { encodeCard, decodeCard, BLANK, LIMIT } = await import('../src/lib/card');
+  it('round-trips every script', () => { const c = { ...BLANK, to: 'Zoë 🎄', from: 'メリー', msg: 'Line one\nLine two', scene: 'lake' as const, guest: 'rudolph' as const }; expect(decodeCard(encodeCard(c))).toEqual(c); });
+  it('refuses junk and trims long or invisible text', () => { for (const s of ['', '%%%', 'e30', btoa('[1]'), 'A'.repeat(5000)]) expect(decodeCard(s)).toBeNull(); const c = decodeCard(encodeCard({ ...BLANK, to: 'x'.repeat(999), msg: 'a\u202eb' }))!; expect(c.to.length).toBe(LIMIT.to); expect(c.msg).toBe('ab'); });
+});
+describe('tree', async () => {
+  const { onTree } = await import('../src/ui/decor');
+  it('keeps ornaments on the branches', () => { expect(onTree(0.5, 0.5)).not.toBeNull(); expect(onTree(0.05, 0.1)).toBeNull(); for (let i = 0; i < 200; i++) { const p = onTree(Math.random(), Math.random()); if (p) { expect(Math.abs(p.x - 0.5)).toBeLessThan(0.5); expect(p.y).toBeLessThan(0.95); } } });
+});
