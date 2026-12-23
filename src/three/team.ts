@@ -6,9 +6,15 @@ import { DEER, type Deer } from '../data/reindeer';
 const loader = new GLTFLoader();
 const cache = new Map<string, Promise<T.Group>>();
 export const asset = (p: string) => new URL(p, document.baseURI).href;
+// Some hosts won't serve .glb files; `VITE_PACKED_MODELS=1` builds expect scripts/pack-models.mjs to have written base64 JSON copies.
+async function fetchModel(name: string) {
+  if (!import.meta.env.VITE_PACKED_MODELS) return loader.loadAsync(asset(`models/${name}.glb`));
+  const r = await fetch(asset(`models/${name}.json`)); if (!r.ok) throw new Error(`Model ${name}: ${r.status}`);
+  const [{ glb }] = (await r.json()) as { glb: string }[]; return loader.parseAsync(Uint8Array.from(atob(glb), c => c.charCodeAt(0)).buffer, '');
+}
 export function loadModel(name: string): Promise<T.Group> {
   let m = cache.get(name);
-  if (!m) { m = loader.loadAsync(asset(`models/${name}.glb`)).then(g => { g.scene.updateMatrixWorld(true); return g.scene as T.Group; }); m.catch(() => cache.delete(name)); cache.set(name, m); }
+  if (!m) { m = fetchModel(name).then(g => { g.scene.updateMatrixWorld(true); return g.scene as T.Group; }); m.catch(() => cache.delete(name)); cache.set(name, m); }
   return m;
 }
 
