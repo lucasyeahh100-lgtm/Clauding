@@ -1,0 +1,5 @@
+// Tiny static server for local play: npm start, then open the address it prints.
+import http from 'node:http'; import { readFile } from 'node:fs/promises'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const root = path.dirname(fileURLToPath(import.meta.url)), types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+export const serve = port => new Promise(ok => { const s = http.createServer(async (q, r) => { try { const p = path.join(root, path.normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)).replace(/\/$/, '/index.html')); if (!p.startsWith(root + path.sep)) throw 0; const d = await readFile(p); r.writeHead(200, { 'content-type': types[path.extname(p)] || 'application/octet-stream' }).end(d); } catch { r.writeHead(404).end('Not found'); } }).listen(port, '127.0.0.1', () => ok(s)); });
+if (process.argv[1] === fileURLToPath(import.meta.url)) { const p = +process.env.PORT || 8080; await serve(p); console.log(`Plummet Club: http://localhost:${p}`); }

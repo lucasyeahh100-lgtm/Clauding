@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plummet Club</title>
+<meta name="claude:search" content="Plummet Club is a 3D cliff-diving game for the browser. Hold to wind up, let go to leap, tuck to spin and open out for a clean entry. It has a physics-driven ragdoll diver, ten locations, unlockable divers and outfits, daily challenges, an endless mode and slow-motion replays. Bright, sunny, cartoon-poster look. Diving game, flip game, physics sports game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Unbounded:wght@700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="load">
+<canvas id="view" aria-label="Diving scene"></canvas>
+<div id="fade"></div>
+
+<section id="load"><h1>Plummet<br>Club</h1><p id="loadmsg">Filling the pool</p></section>
+
+<header id="bar"><button class="ghost" data-go="home" id="backBtn">Back</button><span class="grow"></span><span class="pill" id="lvl"></span><span class="pill star" id="starCount"></span><span class="pill coin" id="coinCount"></span></header>
+
+<main id="home" class="screen">
+  <h1>Plummet<br>Club</h1>
+  <p class="lead">Jump off beautiful things. Land politely.</p>
+  <nav><button class="big" id="playBtn">Dive</button><button data-go="tour">Tour map</button><button id="tideBtn">Rising Tide</button><button data-go="daily">Daily dives</button><button data-go="club">Clubhouse</button><button data-go="awards">Achievements</button><button data-go="settings">Settings</button></nav>
+</main>
+
+<main id="tour" class="screen sheet"><h2>Tour map</h2><div id="tourList"></div></main>
+<main id="daily" class="screen sheet"><h2>Daily dives</h2><p id="dailyNote"></p><div id="dailyList"></div></main>
+<main id="club" class="screen side"><h2>Clubhouse</h2><div class="tabs" id="clubTabs"></div><div id="clubList"></div></main>
+<main id="awards" class="screen sheet"><h2>Achievements</h2><div id="awardList"></div></main>
+<main id="settings" class="screen sheet narrow"><h2>Settings</h2><div id="setList"></div></main>
+
+<div id="hud">
+  <div id="goal"><strong id="goalName"></strong><span id="goalText"></span><span id="goalStars"></span></div>
+  <div id="spin"><b id="spinNum"></b><span id="spinLab"></span></div>
+  <div id="toast" role="status"></div><div id="hint" role="status"></div>
+  <div id="alt" aria-hidden="true"><i id="altDot"></i><span id="altNum"></span><div id="dial"><i></i></div><small id="dialLab">Entry</small></div>
+  <div id="dizzy"><i></i><span>Dizzy</span></div>
+  <div id="power"><i id="powerFill"></i><b></b></div>
+  <div id="takeoffs" role="group" aria-label="Take-off"></div>
+  <button id="pauseBtn" class="ghost" aria-label="Pause">II</button>
+  <div id="pads" class="touch"><div><button data-hold="left" aria-label="Lean back">‹</button><button data-hold="right" aria-label="Lean forward">›</button></div><div><button data-hold="twL">Twist left</button><button data-hold="twR">Twist right</button><button data-hold="star">Star</button><button data-hold="pike">Pike</button></div></div>
+</div>
+
+<section id="result" class="card" aria-live="polite"><div id="judges"></div><h2 id="resName"></h2><p id="resGrade"></p><div id="resLines"></div><div id="resTotal"></div><div id="resStars"></div><div id="resGot"></div><div class="row" id="resBtns"></div></section>
+<section id="pause" class="card"><h2>Paused</h2><div class="col"><button class="big" id="resumeBtn">Carry on</button><button id="restartBtn">Start this dive again</button><button data-go="settings">Settings</button><button data-go="home">Leave</button></div><div id="keys"></div></section>
+<section id="reel"><div class="row" id="reelViews"></div><div class="row"><button id="reelPlay">Pause</button><input type="range" id="reelSeek" min="0" max="1000" value="0" aria-label="Position"><span class="row" id="reelSpeed"></span><button id="reelClose">Done</button></div></section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
